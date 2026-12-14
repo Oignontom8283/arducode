@@ -128,5 +128,8 @@
   "No permission to use the serial port. Run \"sudo usermod -aG dialout $USER\" (group \"uucp\" on Arch), then log out and back in.": "Accès au port série refusé. Lancez « sudo usermod -aG dialout $USER » (groupe « uucp » sous Arch), puis reconnectez-vous.",
   "Always": "Toujours",
   "Never": "Jamais",
-  "Let Arducode set up this project (.vscode/settings.json)? It connects the C/C++ extension to your board and hides its PC run/debug buttons.": "Laisser Arducode configurer ce projet (.vscode/settings.json) ? Il relie l’extension C/C++ à votre carte et masque ses boutons exécuter/déboguer pour PC."
+  "Let Arducode set up this project (.vscode/settings.json)? It connects the C/C++ extension to your board and hides its PC run/debug buttons.": "Laisser Arducode configurer ce projet (.vscode/settings.json) ? Il relie l’extension C/C++ à votre carte et masque ses boutons exécuter/déboguer pour PC.",
+  "{0}: {1} (line {2}). The file is ignored until it is fixed.": "{0} : {1} (ligne {2}). Le fichier est ignoré tant qu’il n’est pas corrigé.",
+  "{0}: {1} (line {2})": "{0} : {1} (ligne {2})",
+  "Open": "Ouvrir"
 }

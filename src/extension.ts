@@ -47,7 +47,10 @@ export async function activate(ctx: vscode.ExtensionContext) {
   command('newSketch', () => sketches.create());
   command('selectSketch', () => sketches.pick());
   command('refreshIntelliSense', () => intellisense.refresh(0));
-  command('openSettings', () => vscode.commands.executeCommand(vscode.workspace.workspaceFolders ? 'workbench.action.openWorkspaceSettings' : 'workbench.action.openSettings', { query: 'arducode' }));
+  command('openSettings', async () => {
+    const file = await config.createProjectFile(await sketches.current());
+    await vscode.window.showTextDocument(vscode.Uri.file(file));
+  });
 
   const items = [['verify', '$(check)', tr("Verify")], ['upload', '$(arrow-right)', tr("Upload")], ['selectBoard', '', tr("Board")], ['selectPort', '', tr("Serial port")], ['openMonitor', '$(pulse)', tr("Serial monitor")]].map(([c, text, tip], i) => {
     const s = vscode.window.createStatusBarItem('arducode.' + c, vscode.StatusBarAlignment.Left, 50 - i);
@@ -68,6 +71,10 @@ export async function activate(ctx: vscode.ExtensionContext) {
   ctx.subscriptions.push(
     vscode.window.onDidChangeActiveTextEditor(() => void update()),
     config.onDidChangePort(() => void update()),
+    config.onDidChangeProject(keys => {
+      void update();
+      if (config.affects(keys, 'additionalBoardUrls', 'libraryPaths')) { void libs.reload(); void cores.reload(); }
+    }),
     vscode.workspace.onDidChangeConfiguration(e => {
       if (!e.affectsConfiguration('arducode')) { return; }
       void update();

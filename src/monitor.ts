@@ -84,6 +84,7 @@ export function register(ctx: vscode.ExtensionContext) {
       },
     }, { webviewOptions: { retainContextWhenHidden: true } }),
     config.onDidChangePort(async () => { await restart(); void state(); }),
+    config.onDidChangeProject(async keys => { if (config.affects(keys, 'baudRate', 'monitorConfig')) { await restart(); } void state(); }),
     vscode.workspace.onDidChangeConfiguration(async e => {
       if (['baudRate', 'monitorConfig'].some(k => e.affectsConfiguration('arducode.' + k))) { await restart(); void state(); }
     }));

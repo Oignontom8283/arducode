@@ -203,6 +203,7 @@ export async function start(ctx: vscode.ExtensionContext) {
       if (s && config.isInside(d.fileName, s)) { void refresh(); }
     }),
     vscode.window.onDidChangeActiveTextEditor(() => void follow()),
+    config.onDidChangeProject(keys => { if (config.affects(keys, 'board', 'libraryPaths', 'useGlobalLibraries', 'buildProperties', 'additionalBoardUrls')) { cli.forgetCli(); void refresh(); } }),
     vscode.workspace.onDidChangeConfiguration(e => {
       if (['board', 'libraryPaths', 'useGlobalLibraries', 'buildProperties', 'cliPath', 'additionalBoardUrls', 'sketch'].some(k => e.affectsConfiguration('arducode.' + k))) { cli.forgetCli(); void refresh(); }
     }));

@@ -4,7 +4,7 @@
   "publisher": "oignontom8283",
   "author": "oignontom8283",
   "license": "MIT",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/Oignontom8283/arducode.git"
@@ -433,7 +433,7 @@
   "scripts": {
     "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --platform=node --target=node18",
     "check": "tsc --noEmit",
-    "test": "node test/l10n.js",
+    "test": "node test/l10n.js && node test/project.js",
     "package": "npm run check && npm run build && vsce package --no-dependencies -o dist/arducode.vsix"
   },
   "devDependencies": {
@@ -442,7 +442,8 @@
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
-    "vscode-cpptools": "^7.1.1"
+    "vscode-cpptools": "^7.1.1",
+    "yaml": "2.9.1"
   },
   "l10n": "./l10n"
 }
