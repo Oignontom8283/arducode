@@ -8,6 +8,7 @@ import * as intellisense from './intellisense';
 import * as libraries from './libraries';
 import * as monitor from './monitor';
 import * as docs from './docs';
+import * as help from './help';
 import { Actions } from './actions';
 import { Manager } from './manager';
 import { tr } from './l10n';
@@ -26,6 +27,7 @@ export async function activate(ctx: vscode.ExtensionContext) {
   ctx.subscriptions.push(vscode.window.registerTreeDataProvider('arducode.sketchActions', actions));
   monitor.register(ctx);
   docs.register(ctx);
+  help.register(ctx);
 
   const command = (name: string, fn: (...a: any[]) => any) => ctx.subscriptions.push(vscode.commands.registerCommand('arducode.' + name, async (...a) => {
     try { return await fn(...a); }
@@ -46,6 +48,8 @@ export async function activate(ctx: vscode.ExtensionContext) {
   command('openExample', () => libraries.openExample());
   command('newSketch', () => sketches.create());
   command('selectSketch', () => sketches.pick());
+  command('explainError', (text?: unknown) => help.explain(typeof text === 'string' ? text : undefined));
+  command('troubleshooting', () => help.troubleshooting());
   command('refreshIntelliSense', () => intellisense.refresh(0));
   command('openSettings', async () => {
     const file = await config.createProjectFile(await sketches.current());

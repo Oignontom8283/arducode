@@ -6,6 +6,7 @@ import * as cli from './cli';
 import * as config from './config';
 import * as libraries from './libraries';
 import * as sketches from './sketch';
+import * as help from './help';
 import { tr, esc, json } from './l10n';
 
 
@@ -133,7 +134,11 @@ export class Manager implements vscode.WebviewViewProvider {
         this.index = undefined;
         await vscode.commands.executeCommand('arducode.refreshIntelliSense');
       }
-    } catch (e: any) { if (!(e instanceof vscode.CancellationError)) { vscode.window.showErrorMessage(e.message, tr("Details")).then(x => x && cli.output.show()); } }
+    } catch (e: any) {
+      if (!(e instanceof vscode.CancellationError)) {
+        void help.report(e.message, { title: this.kind === 'lib' ? tr("Library installation") : tr("Board installation"), fallback: { label: tr("Details"), run: () => cli.output.show() } });
+      }
+    }
     await this.refresh();
   }
 }

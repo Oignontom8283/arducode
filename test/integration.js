@@ -12,6 +12,13 @@ exports.run = async () => {
     await vscode.window.showTextDocument(doc);
     log('langage cpp', doc.languageId === 'cpp', doc.languageId);
     log('lib absente : échec + diagnostic', await vscode.commands.executeCommand('arducode.verify') === false && diags(doc.uri).some(d => d.startsWith('arduino')), diags(doc.uri));
+    await vscode.commands.executeCommand('arducode.explainError');
+    await sleep(1500);
+    const help = vscode.workspace.textDocuments.find(d => d.uri.scheme === 'arducode-help');
+    log('aide : explication de la dernière erreur', !!help && /LiquidCrystal\.h/.test(help.getText()) && /Probable causes|Causes probables/.test(help.getText()), help && help.getText().slice(0, 400));
+    const actions = await vscode.commands.executeCommand('vscode.executeCodeActionProvider', doc.uri, new vscode.Range(0, 0, 0, 40), 'quickfix');
+    log('aide : action rapide sur l\'erreur', actions.some(a => /Explain this error|Expliquer cette erreur/.test(a.title)), actions.map(a => a.title));
+    await vscode.window.showTextDocument(doc);
     const done = await api.installLibrary('LiquidCrystal', '1.0.7', path.join(ws, 'lib'));
     log('install LiquidCrystal', fs.existsSync(path.join(ws, 'lib/LiquidCrystal/src/LiquidCrystal.h')), done);
     log('vérifier', await vscode.commands.executeCommand('arducode.verify') === true, diags(doc.uri));
@@ -58,7 +65,7 @@ exports.run = async () => {
       log('doc ' + l + ' > ' + w, h.toLowerCase().includes(want.toLowerCase()) && !(not && h.includes(not)), h.slice(0, 500));
     }
     let kinds = {};
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 40; i++) {
       const lg = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokensLegend', doc.uri);
       const st = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokens', doc.uri);
       kinds = {};
@@ -67,7 +74,7 @@ exports.run = async () => {
         c += st.data[k + 1];
         kinds[doc.lineAt(l).text.substr(c, st.data[k + 2])] = lg.tokenTypes[st.data[k + 3]];
       }
-      if (kinds.pinMode) { break; }
+      if (kinds.pinMode && kinds.LiquidCrystal && kinds.OUTPUT) { break; }
       await sleep(1500);
     }
     log('coloration sémantique', kinds.pinMode === 'function' && kinds.LiquidCrystal === 'type' && ['macro', 'enumMember'].includes(kinds.OUTPUT) && kinds.begin === 'method', kinds);

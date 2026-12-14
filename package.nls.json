@@ -44,5 +44,7 @@
   "view.libs": "Libraries",
   "view.cores": "Boards",
   "view.monitor": "Serial monitor",
-  "welcome": "No Arduino sketch in this folder.\n[New sketch](command:arducode.newSketch)\n[Open a folder](command:vscode.openFolder)"
+  "welcome": "No Arduino sketch in this folder.\n[New sketch](command:arducode.newSketch)\n[Open a folder](command:vscode.openFolder)",
+  "cmd.explainError": "Explain the last error (causes and fixes)",
+  "cmd.troubleshooting": "Troubleshooting: common problems"
 }

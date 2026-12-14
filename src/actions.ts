@@ -35,6 +35,7 @@ export class Actions implements vscode.TreeDataProvider<Action> {
       { label: tr("Board options"), icon: 'settings', command: 'boardOptions' },
       { label: tr("Serial monitor"), icon: 'pulse', command: 'openMonitor', tooltip: tr("Open the serial monitor") },
       { label: tr("Examples"), icon: 'book', command: 'openExample' },
+      { label: tr("Troubleshooting"), icon: 'question', command: 'troubleshooting', tooltip: tr("Common problems, their causes and how to fix them") },
       { label: tr("Project settings"), icon: 'gear', command: 'openSettings' },
     ];
   }
