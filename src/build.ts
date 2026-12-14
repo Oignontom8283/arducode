@@ -6,6 +6,7 @@ import * as config from './config';
 import * as sketches from './sketch';
 import * as boards from './boards';
 import * as monitor from './monitor';
+import * as help from './help';
 import { globalLibraryEnv, compileFlags } from './flags';
 import { tr } from './l10n';
 
@@ -30,6 +31,7 @@ export function parseDiagnostics(text: string): Map<string, vscode.Diagnostic[]>
     const sev = m[4] === 'warning' ? vscode.DiagnosticSeverity.Warning : m[4] === 'note' ? vscode.DiagnosticSeverity.Information : vscode.DiagnosticSeverity.Error;
     const d = new vscode.Diagnostic(new vscode.Range(l, c, l, m[3] ? c + 1 : 999), m[5], sev);
     d.source = 'arduino';
+    help.attach(d, line);
     const key = path.normalize(m[1]);
     map.set(key, [...(map.get(key) ?? []), d]);
   }
@@ -87,13 +89,15 @@ async function doBuild(mode: Mode): Promise<boolean> {
     for (const [f, d] of parseDiagnostics(all)) { diagnostics.set(vscode.Uri.file(f), d); }
     const secs = ((Date.now() - t0) / 1000).toFixed(1);
     if (r.code === 0) {
+      help.remember('');
       cli.output.appendLine(tr("\n✔ {0}: done in {1} s.", title, secs));
       vscode.window.setStatusBarMessage(tr("$(check) {0}: done", title), 5000);
       if (mode === 'export') { void announceExport(outDir ?? path.join(sketch, 'build'), t0); }
       return true;
     }
     cli.output.appendLine(tr("\n✖ {0}: failed ({1} s).", title, secs));
-    void explain(all, board, sketch, title);
+    cli.output.appendLine(tr("→ Run \"Arducode: Explain the last error\" for the probable causes and how to fix them."));
+    void help.report(all, { title, board, fallback: { label: tr("Show problems"), run: () => vscode.commands.executeCommand('workbench.actions.view.problems') } });
     return false;
   } finally { resume?.(); }
 }
@@ -125,30 +129,4 @@ async function announceExport(dir: string, since: number) {
   if (await vscode.window.showInformationMessage(tr("Binaries exported to {0}", path.dirname(files[0])), tr("Show in folder"))) {
     await vscode.commands.executeCommand('revealFileInOS', vscode.Uri.file(files[0]));
   }
-}
-
-async function explain(text: string, board: string, sketch: string, title: string) {
-  if (process.platform === 'linux' && /permission denied[^\n]*\/dev\/tty|\/dev\/tty[^\n]*permission denied/i.test(text)) {
-    vscode.window.showErrorMessage(tr("No permission to use the serial port. Run \"sudo usermod -aG dialout $USER\" (group \"uucp\" on Arch), then log out and back in."));
-    return;
-  }
-  const missing = /fatal error: ([^\s:]+\.(?:h|hpp)): No such file/.exec(text)?.[1];
-  if (missing) {
-    if (await vscode.window.showErrorMessage(tr("File \"{0}\" not found.", missing), tr("Find the library"))) {
-      await vscode.commands.executeCommand('arducode.manageLibraries', path.parse(missing).name.replace(/_/g, ' '));
-    }
-    return;
-  }
-  const id = board.split(':').slice(0, 2).join(':');
-  const cores = await cli.runJson(['core', 'list'], { sketch }).then(j => j.platforms ?? [], () => undefined);
-  if (cores && !cores.some((c: any) => c.id === id)) {
-    if (await vscode.window.showErrorMessage(tr("Board support \"{0}\" is not installed.", id), tr("Install"))) {
-      try {
-        await cli.runLogged(['core', 'install', id], tr("Installing {0}…", id), { sketch });
-        await vscode.commands.executeCommand('arducode.refreshIntelliSense');
-      } catch (e: any) { vscode.window.showErrorMessage(e.message); }
-    }
-    return;
-  }
-  if (await vscode.window.showErrorMessage(tr("{0}: failed.", title), tr("Show problems"))) { await vscode.commands.executeCommand('workbench.actions.view.problems'); }
 }

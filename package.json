@@ -140,6 +140,17 @@
         "category": "Arducode"
       },
       {
+        "command": "arducode.explainError",
+        "title": "%cmd.explainError%",
+        "category": "Arducode"
+      },
+      {
+        "command": "arducode.troubleshooting",
+        "title": "%cmd.troubleshooting%",
+        "category": "Arducode",
+        "icon": "$(question)"
+      },
+      {
         "command": "arducode.refreshIntelliSense",
         "title": "%cmd.refreshIntelliSense%",
         "category": "Arducode"

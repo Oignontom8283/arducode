@@ -44,5 +44,7 @@
   "view.libs": "Bibliothèques",
   "view.cores": "Cartes",
   "view.monitor": "Moniteur série",
-  "welcome": "Aucun croquis Arduino dans ce dossier.\n[Nouveau croquis](command:arducode.newSketch)\n[Ouvrir un dossier](command:vscode.openFolder)"
+  "welcome": "Aucun croquis Arduino dans ce dossier.\n[Nouveau croquis](command:arducode.newSketch)\n[Ouvrir un dossier](command:vscode.openFolder)",
+  "cmd.explainError": "Expliquer la dernière erreur (causes et solutions)",
+  "cmd.troubleshooting": "Dépannage : problèmes courants"
 }
