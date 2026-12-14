@@ -101,7 +101,7 @@ async function doBuild(mode: Mode): Promise<boolean> {
 /** Dossier choisi par arducode.exportDir, ou undefined : arduino-cli exporte alors dans <croquis>/build/<carte>. */
 function exportDir(sketch: string): string | undefined {
   const dir = config.get<string>('exportDir', sketch);
-  return dir?.trim() ? config.expandPath(dir, config.baseDir(sketch)) : undefined;
+  return dir?.trim() ? config.expandPath(dir, config.pathBase(sketch)) : undefined;
 }
 
 /** Fichiers produits depuis `since`, le .elf en premier. */

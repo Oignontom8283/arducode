@@ -32,7 +32,7 @@ async function destination(): Promise<string | undefined> {
   const list = config.libraryPaths(sketch);
   if (!list.length) { throw new Error(tr("\"arducode.libraryPaths\" is empty.")); }
   if (list.length === 1) { return list[0]; }
-  const base = config.baseDir(sketch);
+  const base = config.pathBase(sketch);
   return (await vscode.window.showQuickPick(list.map(d => ({ label: path.relative(base, d) || '.', description: d, dir: d })), { placeHolder: tr("Install into…") }))?.dir;
 }
 

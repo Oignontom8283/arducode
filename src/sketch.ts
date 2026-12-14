@@ -41,6 +41,8 @@ export async function current(): Promise<string | undefined> {
     const s = sketchOfFile(doc.uri.fsPath);
     if (s && !config.libraryPaths().some(l => config.isInside(doc.uri.fsPath, l))) { return chosen = s; }
   }
+  const remembered = config.chosenSketch();
+  if (remembered && inos(remembered).length && !config.libraryPaths().some(l => config.isInside(remembered, l))) { return remembered; }
   const fixed = config.get<string>('sketch');
   if (fixed) {
     const p = config.expandPath(fixed, config.baseDir());
@@ -57,7 +59,7 @@ export async function pick(): Promise<void> {
   const p = await vscode.window.showQuickPick(all.map(d => ({ label: path.basename(d), description: vscode.workspace.asRelativePath(d), dir: d })), { placeHolder: tr("Active sketch") });
   if (!p) { return; }
   chosen = p.dir;
-  await config.set('sketch', path.relative(config.baseDir(p.dir), p.dir).replace(/\\/g, '/') || '.', p.dir);
+  await config.setChosenSketch(p.dir);
 }
 
 /** arduino-cli exige <dossier>/<dossier>.ino : propose de renommer sinon. */
@@ -84,8 +86,7 @@ export async function create(): Promise<void> {
   await fs.promises.mkdir(dir, { recursive: true });
   await fs.promises.writeFile(file, 'void setup() {\n  \n}\n\nvoid loop() {\n  \n}\n');
   if (vscode.workspace.getWorkspaceFolder(vscode.Uri.file(dir))) { await vscode.window.showTextDocument(vscode.Uri.file(file)); return; }
-  const board = config.get<string>('board') || 'arduino:avr:uno';
-  await fs.promises.mkdir(path.join(dir, '.vscode'));
-  await fs.promises.writeFile(path.join(dir, '.vscode', 'settings.json'), JSON.stringify({ 'arducode.board': board, 'arducode.libraryPaths': ['./lib'] }, null, 2) + '\n');
+  await config.set('board', config.get<string>('board') || 'arduino:avr:uno', dir);
+  await config.set('libraryPaths', ['./lib'], dir);
   await vscode.commands.executeCommand('vscode.openFolder', vscode.Uri.file(dir));
 }
