@@ -4,7 +4,7 @@ const [code, cpptools, tmp] = process.argv.slice(2);
 fs.rmSync(path.join(tmp, 'w'), { recursive: true, force: true });
 const ws = path.join(tmp, 'w', 'demo');
 const W = (p, s) => { fs.mkdirSync(path.dirname(path.join(ws, p)), { recursive: true }); fs.writeFileSync(path.join(ws, p), s); };
-W('.vscode/settings.json', JSON.stringify({ 'arducode.board': process.env.BOARD || 'arduino:avr:mega', 'arducode.libraryPaths': ['./lib', './../commonLibs'], 'arducode.useGlobalLibraries': false, 'arducode.configureProject': true, 'workbench.colorTheme': 'Visual Studio Dark' }, null, 2));
+W('.vscode/settings.json', JSON.stringify({ 'arducode.board': process.env.BOARD || 'arduino:avr:mega', 'arducode.libraryPaths': ['./lib', './../commonLibs'], 'arducode.useGlobalLibraries': false, 'arducode.configureProject': true }, null, 2));
 W('demo.ino', `#include <LiquidCrystal.h>
 #include <Commun.h>
 #include <EEPROM.h>

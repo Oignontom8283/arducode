@@ -37,7 +37,6 @@
   "cfg.exportDir": "Dossier qui reçoit les fichiers `.elf` et `.hex` de **Compiler les binaires**. Relatif au dossier ouvert. Vide = `build/<carte>` dans le croquis.",
   "cfg.editorButtons": "Afficher aussi les boutons Arducode en haut de l’éditeur.",
   "cfg.configureProject": "Autoriser Arducode à modifier le .vscode/settings.json du projet (fournisseur IntelliSense C/C++, boutons exécuter/déboguer PC masqués, couleurs). Vide = demander.",
-  "cfg.themeColors": "Ajouter des couleurs C++ au projet si le thème est « Visual Studio Dark/Light », qui n’en ont pas.",
   "docs.full": "Description complète, remarques et exemple",
   "docs.short": "Résumé, syntaxe, paramètres et retour",
   "docs.off": "Désactivé",

@@ -21,7 +21,7 @@ exports.run = async () => {
     log('settings', true, fs.readFileSync(path.join(ws, '.vscode/settings.json'), 'utf8'));
     const set = JSON.parse(fs.readFileSync(path.join(ws, '.vscode/settings.json'), 'utf8'));
     log('boutons C++ masqués', set['C_Cpp.debugShortcut'] === false && vscode.workspace.getConfiguration('C_Cpp', doc.uri).get('debugShortcut') === false, set);
-    log('couleurs limitées au projet', !!set['editor.semanticTokenColorCustomizations']?.['[Visual Studio Dark]'] && !!set['editor.tokenColorCustomizations']?.['[Visual Studio Dark]'] && !vscode.workspace.getConfiguration('editor').inspect('semanticTokenColorCustomizations').defaultValue?.['[Visual Studio Dark]'], set);
+    log('aucune couleur imposée au projet', !Object.keys(set).some(k => /ColorCustomizations/.test(k)), set);
     log('port absent du projet', !('arducode.port' in set));
     await vscode.commands.executeCommand('arducode.libs.focus');
     log('config', true, await api.inspect(f));

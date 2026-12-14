@@ -420,12 +420,6 @@
           "default": null,
           "scope": "resource",
           "description": "%cfg.configureProject%"
-        },
-        "arducode.themeColors": {
-          "type": "boolean",
-          "default": true,
-          "scope": "resource",
-          "description": "%cfg.themeColors%"
         }
       }
     },

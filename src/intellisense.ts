@@ -7,7 +7,6 @@ import * as cli from './cli';
 import * as config from './config';
 import * as sketches from './sketch';
 import { compileFlags, globalLibraryEnv } from './flags';
-import { applyThemeColors } from './theme';
 import { GccConfig, parseGcc, prototypeHeader } from './prototypes';
 import { tr } from './l10n';
 
@@ -182,7 +181,6 @@ async function configureWorkspace(sketch: string) {
   const dbg = c.inspect('debugShortcut');
   if (dbg?.workspaceFolderValue === undefined && dbg?.workspaceValue === undefined) { await c.update('debugShortcut', false, target); }
   if (!c.get('default.configurationProvider')) { await c.update('default.configurationProvider', EXT_ID, target); }
-  if (config.get('themeColors', sketch)) { await applyThemeColors(); }
 }
 
 export async function start(ctx: vscode.ExtensionContext) {
