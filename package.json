@@ -442,7 +442,8 @@
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
-    "vscode-cpptools": "^7.1.1"
+    "vscode-cpptools": "^7.1.1",
+    "yaml": "2.9.1"
   },
   "l10n": "./l10n"
 }
