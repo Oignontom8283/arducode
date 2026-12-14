@@ -1,10 +1,11 @@
-// node test/run.js <Code.exe> <dossier cpptools> <dossier temporaire>   (VERBOSE=1 pour les détails)
+// node test/run.js <Code.exe> <dossier cpptools> <dossier temporaire>   (VERBOSE=1 pour les détails ; ARDUCODE_CLI=<chemin d'arduino-cli> s'il n'est pas dans le PATH de VS Code)
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const [code, cpptools, tmp] = process.argv.slice(2);
 fs.rmSync(path.join(tmp, 'w'), { recursive: true, force: true });
 const ws = path.join(tmp, 'w', 'demo');
 const W = (p, s) => { fs.mkdirSync(path.dirname(path.join(ws, p)), { recursive: true }); fs.writeFileSync(path.join(ws, p), s); };
-W('.vscode/settings.json', JSON.stringify({ 'arducode.board': process.env.BOARD || 'arduino:avr:mega', 'arducode.libraryPaths': ['./lib', './../commonLibs'], 'arducode.useGlobalLibraries': false, 'arducode.configureProject': true }, null, 2));
+W('.vscode/settings.json', JSON.stringify({ 'arducode.configureProject': true, ...(process.env.ARDUCODE_CLI ? { 'arducode.cliPath': process.env.ARDUCODE_CLI } : {}) }, null, 2));
+W('sketch.yaml', `default_fqbn: ${process.env.BOARD || 'arduino:avr:mega'}\ndefault_port: /dev/ttyUSB0\narducode:\n  library_paths: [./lib, ./../commonLibs]\n  use_global_libraries: false\n`);
 W('demo.ino', `#include <LiquidCrystal.h>
 #include <Commun.h>
 #include <EEPROM.h>

@@ -23,6 +23,14 @@ exports.run = async () => {
     log('boutons C++ masqués', set['C_Cpp.debugShortcut'] === false && vscode.workspace.getConfiguration('C_Cpp', doc.uri).get('debugShortcut') === false, set);
     log('aucune couleur imposée au projet', !Object.keys(set).some(k => /ColorCustomizations/.test(k)), set);
     log('port absent du projet', !('arducode.port' in set));
+    log('réglages dans sketch.yaml, pas dans .vscode', !Object.keys(set).some(k => k.startsWith('arducode.') && !['arducode.configureProject', 'arducode.cliPath'].includes(k)) && /^default_fqbn: /m.test(fs.readFileSync(path.join(ws, 'sketch.yaml'), 'utf8')));
+    const toml = path.join(ws, 'sketch.yaml'), tomlText = fs.readFileSync(toml, 'utf8');
+    fs.writeFileSync(toml, tomlText + '  bord: x\n  baud_rate: "9600"\n');
+    let found = [];
+    for (let i = 0; i < 20 && found.length < 2; i++) { await sleep(500); await vscode.commands.executeCommand('arducode.verify').catch(() => 0); found = vscode.languages.getDiagnostics(vscode.Uri.file(toml)).map(x => x.message); }
+    log('erreurs du sketch.yaml signalées', found.some(m => /Did you mean "baud_rate"|Unknown key "bord"/.test(m)) && found.some(m => /baud_rate/.test(m)), found);
+    fs.writeFileSync(toml, tomlText);
+    await sleep(1500);
     await vscode.commands.executeCommand('arducode.libs.focus');
     log('config', true, await api.inspect(f));
     const line = s => doc.getText().split(/\r?\n/).findIndex(l => l.includes(s));
